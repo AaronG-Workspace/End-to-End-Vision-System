@@ -74,11 +74,11 @@ Due Mon Oct 26 2026 11:59 PM Central. Build the smallest thing that covers every
 ## Outputs
 - results/: clean.csv, attack.csv, tradeoff.csv, tradeoff.md, sanity.txt, pr_curve.png, degradation_curve.png, misses/ (thumbnails and anomaly maps of missed defects and false alarms).
 - report.ipynb reads only results/ (never test images) and is saved run top to bottom with outputs.
-- docs/: curation_log.md, leakage_audit.md (Tom will paste the 11-item checklist), failure_report.md, challenges.md.
+- docs/: curation_log.md, leakage_audit.md (the CV developer will paste the 11-item checklist), failure_report.md, challenges.md.
 - README.md: run order, commands, expected outputs, hardware, seed.
 
-## Working with Tom
+## Working with the CV developer
 - Propose before writing. One script at a time. Show the plan and wait for approval.
-- After each script runs, print the counts or numbers Tom must check.
-- When Tom corrects you, append one line to docs/challenges.md: what you proposed, what he caught, what changed.
+- After each script runs, print the counts or numbers the CV developer must check.
+- When the CV developer corrects you, append one line to docs/challenges.md: what you proposed, what they caught, what changed.
 - Commands are for PowerShell. Code blocks flush left, no leading spaces.
