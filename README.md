@@ -39,6 +39,10 @@ The full grid is in [results/attack.csv](results/attack.csv). The analysis is in
 - **INT8 speeds up the backbone, not the whole system.** The feature extractor gets about 2× faster (p50 14.45 to 6.74 ms) and about 4× smaller (10.62 to 2.72 MB), with no loss in AUROC or recall. Total latency barely moves, because the nearest-neighbor search over the memory bank takes about 80 ms either way.
 - **The threshold choice is a trade.** The alternative F1-optimal threshold had 0 false alarms on clean test, but under attack it would have let up to 4 defects through. The primary threshold traded 4 clean false alarms for 0 escapes. This was checked after the run, and no frozen setting was changed.
 
+<img src="results/misses/pgd001_low1_contamination_003.png" width="49%" alt="Anomaly map of a contamination defect, clean and after PGD at eps 0.01"> <img src="results/misses/fp_good_002.png" width="49%" alt="A good part rejected on clean images, with its anomaly map">
+
+*Left: why escapes are hard. PGD at eps 0.01 spreads a contamination defect's hot spot across the whole part instead of removing it, so the score drops from 1.765 to 1.391 but stays above the 1.279 threshold. Right: why the threshold is weak. This good part was rejected on clean images (score 1.365), and its anomaly map has no compact hot spot, only mild warmth on the inner rim.*
+
 **Recommendation:** run a supervised pilot with a person reviewing every reject. Recalibrate the threshold on real good parts from the line, and pass a natural-shift test suite and a stronger escape search before release. The full mitigation plan is in section 5 of the [failure report](docs/failure_report.md).
 
 ## How it works
@@ -48,6 +52,10 @@ The full grid is in [results/attack.csv](results/attack.csv). The analysis is in
 **Model.** PatchCore, written by hand without anomalib. It uses frozen ImageNet ResNet18 features from layer2 and layer3, which gives 384-dim patches on a 28×28 grid. The memory bank is a 10% greedy coreset of the fit patches (14,739 × 384). A part's score is the highest nearest-bank distance over its patches. The score is differentiable with respect to the input, so attacks can use its gradient.
 
 **Threshold.** Set on val only, from 21 good parts and 42 synthetic defects made from them (CutPaste patches and dark blobs). The primary threshold is the highest validation good score, because in medical device QC a missed defect costs more than a false reject. The F1-optimal threshold is reported as the alternative.
+
+<img src="results/synth_grid.png" width="520" alt="Grid of 16 synthetic defects made from validation images, with their scores">
+
+*Synthetic defects made from validation images only. Every one scores far above the 1.279 threshold, which is part of why they look easier to spot than real defects.*
 
 **Attacks.** White-box and two-sided: defects get pushed down (escapes) and good parts get pushed up (false alarms). FGSM runs at seven eps values from 0 to 0.05. PGD (10 steps, step size eps/4, random start, 1 restart) runs at 0.005, 0.01 and 0.02. Random-sign noise is the baseline. Five sanity checks are in [results/sanity.txt](results/sanity.txt). Check 3 (damage grows with eps) failed for FGSM, and the failure report explains why.
 
